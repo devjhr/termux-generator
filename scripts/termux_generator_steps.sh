@@ -79,6 +79,12 @@ download() {
         git clone --depth 1 https://github.com/termux-play-store/termux-packages.git    termux-packages-main
         git clone --depth 1 https://github.com/termux-play-store/termux-apps.git        termux-apps-main
     fi
+    # Optional: pin termux-packages to a known-good commit (set TERMUX_PACKAGES_COMMIT to a 40-character SHA)
+    if [[ -n "${TERMUX_PACKAGES_COMMIT:-}" ]]; then
+        echo "[*] termux-packages: pinning to commit $TERMUX_PACKAGES_COMMIT"
+        git -C termux-packages-main fetch --depth 1 origin "$TERMUX_PACKAGES_COMMIT" \
+            && git -C termux-packages-main checkout -q FETCH_HEAD || return 1
+    fi
     git clone --depth 1 --recursive https://github.com/termux/termux-x11.git        termux-apps-main/termux-x11
 }
 
