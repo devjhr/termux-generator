@@ -167,6 +167,13 @@ jobs:
                 $DISABLE_GUI \
                 $DISABLE_X11 \
                 $PLUGIN
+      - name: Package patched source
+        if: always()
+        env:
+          XZ_OPT: -9e
+        run: |
+          tar --exclude='build' --exclude='.gradle' --exclude='.cxx' --exclude='.git' \
+            -C termux-apps-main -cJf patched-termux-app.tar.xz termux-app
       - name: Upload artifacts
         uses: actions/upload-artifact@v4.6.0
         with:
@@ -175,3 +182,4 @@ jobs:
             ./*.apk
             ./*.zip
             ./*.xz
+            ./patched-termux-app.tar.xz
