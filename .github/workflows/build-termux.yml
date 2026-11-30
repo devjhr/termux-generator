@@ -80,6 +80,9 @@ on:
       plugin:
         description: "Specify plugin."
         required: false
+      termux-packages-commit:
+        description: "Optional: pin termux-packages to this commit (40-character SHA). Empty = newest commit."
+        required: false
 
 jobs:
   build:
@@ -141,6 +144,9 @@ jobs:
       - name: Set --plugin
         if: "${{ github.event.inputs.plugin != '' }}"
         run: echo "PLUGIN=--plugin ${{ github.event.inputs.plugin }}" >> $GITHUB_ENV
+      - name: Set termux-packages commit
+        if: "${{ github.event.inputs.termux-packages-commit != '' }}"
+        run: echo "TERMUX_PACKAGES_COMMIT=${{ github.event.inputs.termux-packages-commit }}" >> $GITHUB_ENV
       - name: Build Termux
         run: |
           ./build-termux.sh \
