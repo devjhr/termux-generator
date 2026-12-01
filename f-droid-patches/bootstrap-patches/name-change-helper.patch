@@ -18,13 +18,13 @@
 +	. "$TERMUX_SCRIPTDIR/scripts/termux_generator_utils.sh"
 +   replace_termux_name "$TERMUX_PKG_SRCDIR" "$TERMUX_APP__PACKAGE_NAME"
 +   replace_termux_user_path "$TERMUX_PKG_SRCDIR" "$TERMUX_APP__USER_PATH"
-+	echo "Welcome to $TERMUX_APP__PACKAGE_NAME!
-+This is a fork of \"F-Droid\" Termux!
-+Do not report issues with this build upstream!
-+========= Donate Here ===========
-+https://termux.dev/en/donate.html
-+https://opencollective.com/termux
-+=================================" > motds/motd
++	echo "Welcome to Terminal!
++
++Working with packages:
++ - Search:  pkg search <query>
++ - Install: pkg install <package>
++ - Upgrade: pkg upgrade
++" > motds/motd
  	autoreconf -vfi
  }
  
