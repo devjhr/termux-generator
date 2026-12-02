@@ -1,0 +1,74 @@
+name: Build Termux packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Comma-separated package names to build (required)."
+        required: true
+      name:
+        description: "Specify TERMUX_APP__PACKAGE_NAME name."
+        required: false
+      user-path:
+        description: "Specify TERMUX_APP__USER_PATH path."
+        required: false
+      type:
+        description: "Specify project type [f-droid, play-store]. Defaults to f-droid."
+        required: false
+      architectures:
+        description: "Comma-separated architectures. Defaults to aarch64."
+        required: false
+        default: aarch64
+      plugin:
+        description: "Specify plugin."
+        required: false
+      termux-packages-commit:
+        description: "Optional: pin termux-packages to this commit (40-character SHA)."
+        required: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+      - name: Set --packages
+        run: echo "PACKAGES=--packages ${{ github.event.inputs.packages }}" >> $GITHUB_ENV
+      - name: Set --name
+        if: "${{ github.event.inputs.name != '' }}"
+        run: echo "TERMUX_APP__PACKAGE_NAME=--name ${{ github.event.inputs.name }}" >> $GITHUB_ENV
+      - name: Set --user-path
+        if: "${{ github.event.inputs.user-path != '' }}"
+        run: echo "TERMUX_APP__USER_PATH=--user-path ${{ github.event.inputs.user-path }}" >> $GITHUB_ENV
+      - name: Set --type
+        if: "${{ github.event.inputs.type != '' }}"
+        run: echo "TERMUX_APP_TYPE=--type ${{ github.event.inputs.type }}" >> $GITHUB_ENV
+      - name: Set --architectures
+        if: "${{ github.event.inputs.architectures != '' }}"
+        run: echo "BOOTSTRAP_ARCHITECTURES=--architectures ${{ github.event.inputs.architectures }}" >> $GITHUB_ENV
+      - name: Set --plugin
+        if: "${{ github.event.inputs.plugin != '' }}"
+        run: echo "PLUGIN=--plugin ${{ github.event.inputs.plugin }}" >> $GITHUB_ENV
+      - name: Set termux-packages commit
+        if: "${{ github.event.inputs.termux-packages-commit != '' }}"
+        run: echo "TERMUX_PACKAGES_COMMIT=${{ github.event.inputs.termux-packages-commit }}" >> $GITHUB_ENV
+      - name: Build packages
+        run: |
+          ./build-packages.sh \
+                $PACKAGES \
+                $TERMUX_APP__PACKAGE_NAME \
+                $TERMUX_APP__USER_PATH \
+                $TERMUX_APP_TYPE \
+                $BOOTSTRAP_ARCHITECTURES \
+                $PLUGIN
+      # File names like libvterm_1:0.3.3-2_aarch64.deb contain a colon, which
+      # upload-artifact rejects. Put everything into one tar first; the tar
+      # keeps the original names and the artifact only sees "termux-packages.tar".
+      - name: Pack packages into a tar
+        run: tar -cf termux-packages.tar -C output/packages .
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4.6.0
+        with:
+          name: Termux packages
+          path: termux-packages.tar
+          compression-level: 0
